@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Obra CSE06 - Lançamento de Custos</title>
+<style>
+  :root {
+    --primary: #1b4332;
+    --primary-light: #2d6a4f;
+    --accent: #d8f3dc;
+    --bg: #f4f6f5;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #d1d5db;
+    --danger: #dc2626;
+    --success: #059669;
+  }
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 18px 20px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  header p {
+    margin: 4px 0 0;
+    font-size: 0.82rem;
+    opacity: 0.9;
+  }
+  .container {
+    max-width: 520px;
+    margin: 16px auto;
+    padding: 0 14px 40px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    margin-bottom: 16px;
+  }
+  .config-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--primary);
+  }
+  .config-body {
+    margin-top: 12px;
+    display: none;
+  }
+  .config-body.open {
+    display: block;
+  }
+  .form-group {
+    margin-bottom: 14px;
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--text);
+  }
+  input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 1rem;
+    background-color: #fff;
+    color: var(--text);
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary-light);
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .total-box {
+    background-color: var(--accent);
+    border: 1.5px solid #b7e4c7;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .total-box span {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .total-box strong {
+    font-size: 1.25rem;
+    color: var(--primary);
+  }
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn:active {
+    transform: scale(0.99);
+  }
+  .btn-primary {
+    background-color: var(--primary);
+    color: white;
+  }
+  .btn-secondary {
+    background-color: #e5e7eb;
+    color: var(--text);
+    font-size: 0.9rem;
+    padding: 10px;
+    margin-top: 8px;
+  }
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .status-msg {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    display: none;
+  }
+  .status-msg.success {
+    display: block;
+    background-color: #d1fae5;
+    color: #065f46;
+    border: 1px solid #6ee7b7;
+  }
+  .status-msg.error {
+    display: block;
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+  .history-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 0 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 0.88rem;
+  }
+  .history-item:last-child {
+    border-bottom: none;
+  }
+  .history-item small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .badge-pago { background: #d1fae5; color: #065f46; }
+  .badge-agendado { background: #fef3c7; color: #92400e; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Obra CSE06 — Lançamento</h1>
+  <p>Envio automático para Google Planilhas via Make</p>
+</header>
+
+<div class="container">
+
+  <!-- Configuração Webhook -->
+  <div class="card">
+    <div class="config-toggle" onclick="toggleConfig()">
+      <span id="configHeaderLabel">⚙️ Configurar Link do Webhook (Make)</span>
+      <span id="configArrow">▼</span>
+    </div>
+    <div class="config-body" id="configBody">
+      <div class="form-group" style="margin-bottom: 8px;">
+        <label for="webhookUrl">URL do Custom Webhook (Make.com)</label>
+        <input type="url" id="webhookUrl" placeholder="https://hook.us2.make.com/..." />
+      </div>
+      <button type="button" class="btn btn-secondary" onclick="saveWebhook()">Salvar Link no Aparelho</button>
+    </div>
+  </div>
+
+  <!-- Formulário de Lançamento -->
+  <div class="card">
+    <form id="expenseForm" onsubmit="submitExpense(event)">
+      
+      <div class="row-2">
+        <div class="form-group">
+          <label for="data">Data</label>
+          <input type="date" id="data" required />
+        </div>
+        <div class="form-group">
+          <label for="pagamentoStatus">Status</label>
+          <select id="pagamentoStatus" required>
+            <option value="Pago">Pago</option>
+            <option value="Agendado">Agendado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="etapa">Etapa da Obra</label>
+        <select id="etapa" required>
+          <option value="01. Fundação">01. Fundação</option>
+          <option value="02. Alvenaria">02. Alvenaria</option>
+          <option value="03. Laje/Cobertura">03. Laje/Cobertura</option>
+          <option value="04. Elétrica/Hidráulica">04. Elétrica/Hidráulica</option>
+          <option value="05. Reboco/Contrapiso">05. Reboco/Contrapiso</option>
+          <option value="06. Acabamento">06. Acabamento</option>
+          <option value="00. Gerais/Taxas">00. Gerais/Taxas</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="categoria">Categoria</label>
+        <select id="categoria" required>
+          <option value="Material">Material</option>
+          <option value="Mão de Obra">Mão de Obra</option>
+          <option value="Equipamentos">Equipamentos</option>
+          <option value="Taxas/Frete">Taxas/Frete</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="descricao">Descrição do Item / Serviço</label>
+        <input type="text" id="descricao" placeholder="Ex: Cimento CP-II 50kg / Diária Pedreiro" required />
+      </div>
+
+      <div class="form-group">
+        <label for="fornecedor">Fornecedor / Profissional</label>
+        <input type="text" id="fornecedor" placeholder="Ex: Depósito Abrantes / João" required />
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label for="unidade">Unidade</label>
+          <select id="unidade" required>
+            <option value="un">un (Unidade)</option>
+            <option value="sc">sc (Saco)</option>
+            <option value="m²">m² (Metro quad.)</option>
+            <option value="m³">m³ (Metro cúb.)</option>
+            <option value="br">br (Barra/Vara)</option>
+            <option value="mil">mil (Milheiro)</option>
+            <option value="kg">kg (Quilo)</option>
+            <option value="diária">diária</option>
+            <option value="quinzena">quinzena</option>
+            <option value="mês">mês</option>
+            <option value="empreita">empreita</option>
+            <option value="vb">vb (Verba/Fechado)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="quantidade">Quantidade</label>
+          <input type="number" id="quantidade" step="0.01" min="0.01" placeholder="Ex: 10" oninput="calcTotal()" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="valorUnitario">Valor Unitário (R$)</label>
+        <input type="number" id="valorUnitario" step="0.01" min="0.01" placeholder="Ex: 38.50" oninput="calcTotal()" required />
+      </div>
+
+      <div class="total-box">
+        <span>Total Estimado:</span>
+        <strong id="totalDisplay">R$ 0,00</strong>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="submitBtn">Registrar na Planilha</button>
+
+      <div id="statusMsg" class="status-msg"></div>
+    </form>
+  </div>
+
+  <!-- Histórico Local -->
+  <div class="card" id="historyCard" style="display:none;">
+    <p class="history-title">Últimos Envios deste Aparelho</p>
+    <div id="historyList"></div>
+  </div>
+
+</div>
+
+<script>
+  const STORAGE_KEY_URL = 'obra_cse06_webhook_url';
+  const STORAGE_KEY_HIST = 'obra_cse06_history';
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('data').value = today;
+
+    const savedUrl = localStorage.getItem(STORAGE_KEY_URL);
+    if (savedUrl) {
+      document.getElementById('webhookUrl').value = savedUrl;
+      document.getElementById('configHeaderLabel').textContent = '✅ Webhook Conectado (Toque para alterar)';
+    } else {
+      document.getElementById('configBody').classList.add('open');
+      document.getElementById('configArrow').textContent = '▲';
+    }
+
+    renderHistory();
+  });
+
+  function toggleConfig() {
+    const body = document.getElementById('configBody');
+    const arrow = document.getElementById('configArrow');
+    body.classList.toggle('open');
+    arrow.textContent = body.classList.contains('open') ? '▲' : '▼';
+  }
+
+  function saveWebhook() {
+    const url = document.getElementById('webhookUrl').value.trim();
+    if (!url.startsWith('http')) {
+      showStatus('Cole uma URL válida começando com https://', 'error');
+      return;
+    }
+    localStorage.setItem(STORAGE_KEY_URL, url);
+    document.getElementById('configHeaderLabel').textContent = '✅ Webhook Conectado (Toque para alterar)';
+    toggleConfig();
+    showStatus('Link do Webhook salvo com sucesso neste aparelho!', 'success');
+  }
+
+  function calcTotal() {
+    const qtd = parseFloat(document.getElementById('quantidade').value) || 0;
+    const unit = parseFloat(document.getElementById('valorUnitario').value) || 0;
+    const total = qtd * unit;
+    document.getElementById('totalDisplay').textContent = total.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
+  }
+
+  function formatDateBR(isoDate) {
+    if (!isoDate) return '';
+    const parts = isoDate.split('-');
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+
+  function showStatus(msg, type) {
+    const el = document.getElementById('statusMsg');
+    el.textContent = msg;
+    el.className = 'status-msg ' + type;
+    if (type === 'success') {
+      setTimeout(() => { el.style.display = 'none'; }, 5000);
+    }
+  }
+
+  async function submitExpense(e) {
+    e.preventDefault();
+    const webhookUrl = localStorage.getItem(STORAGE_KEY_URL) || document.getElementById('webhookUrl').value.trim();
+    if (!webhookUrl) {
+      document.getElementById('configBody').classList.add('open');
+      showStatus('Por favor, cole e salve a URL do Webhook do Make primeiro.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Enviando para planilha...';
+
+    const rawDate = document.getElementById('data').value;
+    const dataBR = formatDateBR(rawDate);
+    const etapa = document.getElementById('etapa').value;
+    const categoria = document.getElementById('categoria').value;
+    const descricao = document.getElementById('descricao').value.trim();
+    const fornecedor = document.getElementById('fornecedor').value.trim() || 'Não informado';
+    const unidade = document.getElementById('unidade').value;
+    const quantidade = parseFloat(document.getElementById('quantidade').value);
+    const valorUnitario = parseFloat(document.getElementById('valorUnitario').value);
+    const pagamentoStatus = document.getElementById('pagamentoStatus').value;
+
+    const params = new URLSearchParams({
+      Data: dataBR,
+      Etapa: etapa,
+      Categoria: categoria,
+      Descricao: descricao,
+      Fornecedor: fornecedor,
+      Unidade: unidade,
+      Quantidade: quantidade.toString().replace('.', ','),
+      Valor_Unitario: valorUnitario.toString().replace('.', ','),
+      Pagamento_Status: pagamentoStatus
+    });
+
+    try {
+      const response = await fetch(`${webhookUrl}?${params.toString()}`, {
+        method: 'GET'
+      });
+
+      if (response.ok) {
+        const total = quantidade * valorUnitario;
+        addHistory({
+          data: dataBR,
+          etapa,
+          descricao,
+          total,
+          status: pagamentoStatus
+        });
+
+        showStatus(`✅ Lançado: ${descricao} (${total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})`, 'success');
+        
+        document.getElementById('descricao').value = '';
+        document.getElementById('quantidade').value = '';
+        document.getElementById('valorUnitario').value = '';
+        calcTotal();
+      } else {
+        throw new Error('Falha na resposta do Make');
+      }
+    } catch (err) {
+      showStatus('Erro ao enviar. Verifique sua internet e se o cenário no Make está ATIVO.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Registrar na Planilha';
+    }
+  }
+
+  function addHistory(item) {
+    let hist = JSON.parse(localStorage.getItem(STORAGE_KEY_HIST) || '[]');
+    hist.unshift(item);
+    if (hist.length > 8) hist = hist.slice(0, 8);
+    localStorage.setItem(STORAGE_KEY_HIST, JSON.stringify(hist));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const hist = JSON.parse(localStorage.getItem(STORAGE_KEY_HIST) || '[]');
+    const card = document.getElementById('historyCard');
+    const list = document.getElementById('historyList');
+    if (hist.length === 0) {
+      card.style.display = 'none';
+      return;
+    }
+    card.style.display = 'block';
+    list.innerHTML = hist.map(item => `
+      <div class="history-item">
+        <div>
+          <strong>${item.descricao}</strong>
+          <small>${item.data} • ${item.etapa}</small>
+        </div>
+        <div style="text-align:right;">
+          <strong>${item.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong><br>
+          <span class="badge ${item.status === 'Pago' ? 'badge-pago' : 'badge-agendado'}">${item.status}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+</script>
+
+</body>
+</html>
